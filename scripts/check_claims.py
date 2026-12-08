@@ -24,6 +24,7 @@ import json
 import re
 import sqlite3
 import subprocess
+import tomllib
 import sys
 from pathlib import Path
 
@@ -153,6 +154,98 @@ def check_ci_page() -> list[str]:
                 f"provenance, body has {words.get(len(blocks))}/"
                 f"{words.get(ordinary)}/{words.get(provenance)}"
             )
+
+    # The footer names the runtimes. It said "Python 3.13, Node 24" for an hour
+    # after both were bumped, because nothing compared it to the workflow.
+    runners = re.search(r"<div>Runners:(.*?)</div>", html, re.S)
+    if not runners:
+        out.append("docs/ci-explained.html: Runners line not found — this check "
+                   "is watching nothing")
+    else:
+        line = runners.group(1)
+        matrix = re.search(r"python-version:\s*\[([^\]]+)\]", yml)
+        if matrix:
+            vs = sorted(
+                {v.strip().strip("\"'") for v in matrix.group(1).split(",") if v.strip()},
+                key=lambda v: tuple(int(p) for p in v.split(".")),
+            )
+            for edge in (vs[0], vs[-1]):
+                if edge not in line:
+                    out.append(
+                        f"docs/ci-explained.html: Runners line does not mention "
+                        f"Python {edge}, which ci.yml tests"
+                    )
+        node = re.search(r'node-version:\s*"?([0-9.]+)"?', yml)
+        if node and f"Node {node.group(1)}" not in line:
+            out.append(
+                f"docs/ci-explained.html: Runners line does not say "
+                f"'Node {node.group(1)}', which is what ci.yml installs"
+            )
+    return out
+
+
+def check_python_support() -> list[str]:
+    """pyproject's Python claims must match the versions CI actually runs.
+
+    `classifiers` and `requires-python` are claims about which interpreters
+    work. Until 2026-12-08 CI tested exactly one version while the metadata
+    claimed three, so two of the three were assertions nobody had checked --
+    the same shape of unverified claim this whole script exists to catch, in
+    the project's own packaging. Fails if the matrix and the classifiers drift
+    apart in either direction, so adding a classifier without testing it is as
+    loud as testing a version without claiming it.
+    """
+    pyproject = ROOT / "pyproject.toml"
+    workflow = ROOT / ".github" / "workflows" / "ci.yml"
+    if not pyproject.exists() or not workflow.exists():
+        return []
+
+    def key(v: str) -> tuple[int, ...]:
+        return tuple(int(part) for part in v.split("."))
+
+    yml = workflow.read_text(encoding="utf-8")
+    found = re.search(r"python-version:\s*\[([^\]]+)\]", yml)
+    if not found:
+        return [
+            ".github/workflows/ci.yml: no python-version matrix found — this "
+            "check is watching nothing. Update check_python_support()."
+        ]
+    tested = sorted(
+        {v.strip().strip("\"'") for v in found.group(1).split(",") if v.strip()},
+        key=key,
+    )
+
+    project = tomllib.loads(pyproject.read_text(encoding="utf-8")).get("project", {})
+    prefix = "Programming Language :: Python :: "
+    claimed = sorted(
+        {
+            c[len(prefix):]
+            for c in project.get("classifiers", [])
+            if c.startswith(prefix) and "." in c[len(prefix):]
+        },
+        key=key,
+    )
+
+    out = []
+    if tested != claimed:
+        out.append(
+            f"pyproject.toml: classifiers claim Python "
+            f"{', '.join(claimed) or '(none)'} but ci.yml tests "
+            f"{', '.join(tested)}"
+        )
+
+    floor = str(project.get("requires-python", "")).strip()
+    match = re.fullmatch(r">=\s*(\d+\.\d+)", floor)
+    if not match:
+        out.append(
+            f"pyproject.toml: requires-python {floor!r} is not a plain '>=X.Y' "
+            f"floor, so it cannot be compared against the matrix"
+        )
+    elif tested and match.group(1) != tested[0]:
+        out.append(
+            f"pyproject.toml: requires-python is >={match.group(1)} but the "
+            f"oldest version ci.yml tests is {tested[0]}"
+        )
     return out
 
 
@@ -220,6 +313,7 @@ def main() -> int:
                 problems.append(f"{rel}: contains {pattern!r} — {why}")
 
     problems.extend(check_ci_page())
+    problems.extend(check_python_support())
     problems.extend(check_cli_docstring())
 
     print("live values:", ", ".join(f"{k}={v}" for k, v in live.items()))

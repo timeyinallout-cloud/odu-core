@@ -12,18 +12,23 @@ name: pages
 on:
   push:
     branches: [main]
+  # Pull requests BUILD but never deploy (see the deploy job's `if`). Without
+  # this, nothing exercised this workflow until it ran on main, so a change to
+  # it could only be verified by merging and hoping -- which is how the
+  # upload-pages-artifact v4 dotfile change nearly went in unnoticed.
+  pull_request:
   workflow_dispatch:
 
-# Allow one deploy at a time; a queued run supersedes an older one rather than
-# racing it. Never cancel a run already publishing.
+# One publish at a time on main. Keyed by ref so a PR build, which never
+# publishes, cannot queue behind a real deploy or make one wait on it.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
+# Least privilege: building the site needs nothing but the code. Only the
+# deploy job gets pages:write and id-token:write, declared on that job.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   build:
@@ -73,8 +78,15 @@ jobs:
           include-hidden-files: true
 
   deploy:
+    # The site publishes from main only. A pull request proves the build still
+    # works and stops there.
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
