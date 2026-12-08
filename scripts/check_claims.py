@@ -74,10 +74,13 @@ def live_values() -> dict[str, int | str]:
 # (file, human label, regex capturing one number, key into live_values)
 CLAIMS: list[tuple[str, str, str, str]] = [
     ("README.md",          "test counts",      r"make test\s+# Python \((\d+)\)", "python_tests"),
+    ("README.md",          "ts test counts",   r"TypeScript \((\d+)\) suites",      "ts_tests"),
     ("README.md",          "verified figures", r"\*\*(\d+) of 16\*\*|`(\d+) of 16`", "verified"),
     ("CONTRIBUTING.md",    "test counts",      r"make test\s+# (\d+) Python",      "python_tests"),
+    ("CONTRIBUTING.md",    "ts test counts",   r"Python \+ (\d+) TypeScript",       "ts_tests"),
     ("CONTRIBUTING.md",    "figures sourced",  r"—\s*(\d+) of 256\s*—",            "named"),
     ("RELEASING.md",       "test counts",      r"make test\s+# (\d+) Python",      "python_tests"),
+    ("RELEASING.md",       "ts test counts",   r"Python \+ (\d+) TypeScript",       "ts_tests"),
     ("RELEASING.md",       "names sourced",    r"(\d+) of 256 traditional names",  "named"),
     ("ROADMAP.md",         "citations",        r"\| (\d+) sourced verse citations", "citations"),
     ("ROADMAP.md",         "unnamed figures",  r"remaining (\d+) compound names",  "unnamed"),
