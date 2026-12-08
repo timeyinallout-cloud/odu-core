@@ -82,6 +82,8 @@ CLAIMS: list[tuple[str, str, str, str]] = [
     ("RELEASING.md",       "test counts",      r"make test\s+# (\d+) Python",      "python_tests"),
     ("RELEASING.md",       "ts test counts",   r"Python \+ (\d+) TypeScript",       "ts_tests"),
     ("RELEASING.md",       "names sourced",    r"(\d+) of 256 traditional names",  "named"),
+    ("ROADMAP.md",         "test counts",      r"(\d+) Python \+ \d+ TS tests",   "python_tests"),
+    ("ROADMAP.md",         "ts test counts",   r"\d+ Python \+ (\d+) TS tests",    "ts_tests"),
     ("ROADMAP.md",         "citations",        r"\| (\d+) sourced verse citations", "citations"),
     ("ROADMAP.md",         "unnamed figures",  r"remaining (\d+) compound names",  "unnamed"),
     ("docs/content-plan.md", "names sourced",  r"names, at (\d+) of 256",          "named"),
@@ -92,6 +94,8 @@ FORBIDDEN: list[tuple[str, str]] = [
     (r"bit patterns are unverified", "verification is complete"),
     (r"repository is local-only",    "the repository is public"),
     (r"nothing here is published",   "v1.0.0 is released"),
+    (r"registries still untouched",  "odu-core 1.0.0 is on PyPI and npm"),
+    (r"remain deliberately untouched", "odu-core 1.0.0 is on PyPI and npm"),
     (r"no remote",                   "a remote is configured"),
 ]
 

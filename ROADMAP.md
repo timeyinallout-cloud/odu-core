@@ -10,7 +10,7 @@ Status as of 2026-07-28. Phases refer to the original five-phase plan.
 | Phase 2 — mnemonic encoder | checksummed phrases, `odu` CLI, browser demo |
 | Phase 3 — knowledge base | schema, text-based corpus, ingest, static site |
 | TypeScript binding | reads the generated dataset, parity-tested against Python |
-| Build tooling | `make`, 219 tests (190 Python + 29 TS) |
+| Build tooling | `make`, 230 Python + 31 TS tests |
 
 ## Resolved
 
@@ -65,7 +65,7 @@ bare assumption it replaces, and the residual gap is stated in
 | Phase 4 | `odu_core.generative` + `site/art.html` — 256 figures drawn and playable |
 | CI | `.githooks/pre-commit` active; GitHub Actions green on every push |
 | Phase 5 | All six scripts in `docs/scripts/`, plus a shot runbook |
-| Packaging | Both at 1.0.0, tracking the data spec. Registries still untouched. |
+| Packaging | Both at 1.0.0, tracking the data spec, and both published — PyPI and npm. |
 
 ## Still open
 
@@ -74,8 +74,12 @@ bare assumption it replaces, and the residual gap is stated in
 The repository is public at `github.com/timeyinallout-cloud/odu-core`, v1.0.0
 is released, and Zenodo has minted
 [`10.5281/zenodo.21743991`](https://doi.org/10.5281/zenodo.21743991). CI runs
-on every push. PyPI and npm remain deliberately untouched — see `RELEASING.md`
-for the checklist and the two open questions (npm scope, PyPI name).
+on every push. **Both registries are live as well**: `odu-core` 1.0.0 is on
+[PyPI](https://pypi.org/project/odu-core/) and on
+[npm](https://www.npmjs.com/package/odu-core), unscoped and matching the PyPI
+name. The two questions this section used to call open — npm scope and the
+PyPI name — were both settled on 2026-08-14 and are ticked off in
+`RELEASING.md`.
 
 ### The remaining 202 compound names — not obtainable from Bascom
 
