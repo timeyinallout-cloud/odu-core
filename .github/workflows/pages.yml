@@ -29,11 +29,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.15"
 
       - name: Build the data, the knowledge base and the pages
         run: |
@@ -62,9 +62,15 @@ jobs:
           echo "built:"; find _site -maxdepth 2 -type f | head -20
           echo "pages: $(find _site -name '*.html' | wc -l)"
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          # v4.0.0 stopped including dotfiles in the artifact, which would
+          # silently drop the .nojekyll written above. Nothing in the site
+          # starts with an underscore today, so losing it would break nothing
+          # yet -- which is exactly why it would go unnoticed until something
+          # did. Kept explicit rather than relying on that staying true.
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -74,4 +80,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
