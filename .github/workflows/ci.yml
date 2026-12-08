@@ -11,12 +11,22 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # pyproject declares requires-python ">=3.11" and lists a classifier for
+    # every version through 3.15. Testing only the newest made those claims
+    # untested assertions, which is the one thing this repo does not allow
+    # elsewhere -- scripts/check_claims.py now fails if the classifiers and
+    # this matrix disagree.
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    name: test (python ${{ matrix.python-version }})
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.15"
+          python-version: "${{ matrix.python-version }}"
 
       # Node from the official builds, which include Amaro — the distro
       # packages often do not, and native TypeScript stripping needs it.
