@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import binascii
 import os
+import pathlib
 import sys
 
 from . import __version__
@@ -88,6 +89,20 @@ def cmd_fingerprint(args: argparse.Namespace) -> int:
     def _source(path: str):
         return sys.stdin.buffer if path == "-" else path
 
+    # Read from a file rather than taking the key as an argument: a secret on
+    # the command line lands in shell history and is visible in `ps` to every
+    # other user on the box. Bytes, not text, and not stripped -- a key is
+    # whatever bytes the file holds, and silently trimming a newline would
+    # make this disagree with `openssl dgst -hmac` over the same file.
+    key: bytes | None = None
+    if getattr(args, "key_file", None):
+        try:
+            key = pathlib.Path(args.key_file).read_bytes()
+        except OSError as exc:
+            raise SystemExit(f"odu: {exc}") from exc
+        if not key:
+            raise SystemExit(f"odu: {args.key_file} is empty — that is not a key")
+
     if args.check is not None:
         if len(args.paths) != 1:
             raise SystemExit("odu: --check takes exactly one file")
@@ -96,7 +111,7 @@ def cmd_fingerprint(args: argparse.Namespace) -> int:
         except PhraseError as exc:
             raise SystemExit(f"odu: {exc}") from exc
         try:
-            got = fingerprint(_source(args.paths[0]), length=args.bytes)
+            got = fingerprint(_source(args.paths[0]), length=args.bytes, key=key)
         except OSError as exc:
             raise SystemExit(f"odu: {exc}") from exc
         ok = got == want
@@ -110,7 +125,7 @@ def cmd_fingerprint(args: argparse.Namespace) -> int:
     exits = 0
     for path in args.paths:
         try:
-            raw = digest(_source(path), length=args.bytes)
+            raw = digest(_source(path), length=args.bytes, key=key)
         except OSError as exc:
             print(f"odu: {exc}", file=sys.stderr)
             exits = 1
@@ -122,7 +137,10 @@ def cmd_fingerprint(args: argparse.Namespace) -> int:
         if args.json:
             print(_json.dumps({
                 "path": path,
-                "sha256_prefix": raw.hex(),
+                # Keep the old key name when unkeyed so existing consumers do
+                # not break, but never label an HMAC as a plain SHA-256.
+                ("hmac_sha256_prefix" if key else "sha256_prefix"): raw.hex(),
+                "keyed": key is not None,
                 "bytes": args.bytes,
                 "slug": format_phrase(figures, "slug"),
                 "display": format_phrase(figures, "display"),
@@ -275,7 +293,9 @@ def build_parser() -> argparse.ArgumentParser:
             "Four figures you can read down a phone to check two people hold "
             "the same file. The last figure is a checksum, so a "
             "mistranscription is caught. This is a truncated SHA-256 — at the "
-            "default three bytes it detects accidents, not tampering."
+            "default three bytes it detects accidents, not tampering. "
+            "--key-file switches to HMAC-SHA-256, which stops an attacker "
+            "computing a match offline but does not add bits."
         ),
     )
     fpr.add_argument("paths", nargs="+", metavar="FILE",
@@ -292,6 +312,11 @@ def build_parser() -> argparse.ArgumentParser:
                      help="one JSON object per file, for other programs")
     fpr.add_argument("--check", metavar="PHRASE",
                      help="exit 0 if the file matches PHRASE, 1 if it does not")
+    fpr.add_argument("--key-file", metavar="PATH",
+                     help="HMAC the file under the key in PATH instead of "
+                          "hashing it. Both sides need the same key. A file, "
+                          "not an argument: a key on the command line is "
+                          "visible in ps and saved to shell history")
     fpr.set_defaults(func=cmd_fingerprint)
 
     return parser

@@ -124,6 +124,20 @@ different mechanism — see *Verifying a release* below. The spoken fingerprint
 is for two people comparing a file; the release signature is for anyone who
 downloaded one and does not trust whoever served it.
 
+If both ends already share a secret, `--key-file` switches to HMAC-SHA-256:
+
+```sh
+odu fingerprint render.mp4 --key-file ~/.config/odu/shared.key
+```
+
+This **adds no bits** — three bytes is still 24 bits and a guess still lands
+one time in sixteen million. What changes is that an attacker without the key
+cannot *compute* a colliding file at all, so they can no longer craft a match
+offline; they can only guess, against someone who will notice. It needs a key
+both sides already hold, and it is still not a signature. The key is read from
+a file rather than an argument because a secret on the command line is visible
+in `ps` and saved to shell history.
+
 Slug form (`ika-odi`) is the canonical written form — ASCII, one token per
 figure. Display form keeps full orthography and needs a separator, since figure
 names are themselves two words. Both parse back.
@@ -182,7 +196,7 @@ sourcing in `kb/` are for.
 
 ```sh
 make          # everything, in dependency order
-make test     # Python (236) and TypeScript (31) suites
+make test     # Python (246) and TypeScript (31) suites
 make check    # validate content, type-check, report verification coverage
 make clean    # remove derived artifacts
 ```
