@@ -95,8 +95,15 @@ FORBIDDEN: list[tuple[str, str]] = [
     (r"bit patterns are unverified", "verification is complete"),
     (r"repository is local-only",    "the repository is public"),
     (r"nothing here is published",   "v1.0.0 is released"),
-    (r"registries still untouched",  "odu-core 1.0.0 is on PyPI and npm"),
-    (r"remain deliberately untouched", "odu-core 1.0.0 is on PyPI and npm"),
+    # Written broadly on purpose. The first version of this matched only the
+    # two exact phrasings that had just been corrected, so it was guaranteed to
+    # catch nothing new -- and promptly missed "registries are still
+    # deliberately untouched" four lines into RELEASING.md. Guard the claim,
+    # not the sentence you happened to fix.
+    (r"registr\w*[^.]{0,60}untouched|untouched[^.]{0,60}registr",
+     "odu-core 1.0.0 is on PyPI and npm"),
+    (r"not (yet )?(run|published|uploaded) (yet)?.{0,20}(pypi|npm|registr)",
+     "odu-core 1.0.0 is on PyPI and npm"),
     (r"no remote",                   "a remote is configured"),
 ]
 

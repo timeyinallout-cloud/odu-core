@@ -1,9 +1,10 @@
 # Releasing
 
 The repository is public and v1.0.0 is released and archived at
-[`10.5281/zenodo.21743991`](https://doi.org/10.5281/zenodo.21743991).
-The package registries are still deliberately untouched; these are the
-steps for when that changes, and the checks that must pass first.
+[`10.5281/zenodo.21743991`](https://doi.org/10.5281/zenodo.21743991), and
+`odu-core` 1.0.0 is published on both [PyPI](https://pypi.org/project/odu-core/)
+and [npm](https://www.npmjs.com/package/odu-core). These are the steps for the
+next one, and the checks that must pass first.
 
 ## Version policy
 
@@ -39,7 +40,7 @@ on derived artifacts, and activates as soon as there is a remote.
 python3 -m pip install --quiet build twine
 python3 -m build
 python3 -m twine check dist/*
-python3 -m twine upload dist/*     # not run yet
+python3 -m twine upload dist/*
 ```
 
 The canonical JSON ships inside the wheel via `force-include`, so an installed
