@@ -119,6 +119,11 @@ detects **accidents** — a truncated download, a file that rotted, the wrong
 take sent — and not tampering. Anyone who wants two files to share a
 fingerprint can arrange it in seconds. For that, compare the whole digest.
 
+**For the released artefacts themselves there is a real check**, and it is a
+different mechanism — see *Verifying a release* below. The spoken fingerprint
+is for two people comparing a file; the release signature is for anyone who
+downloaded one and does not trust whoever served it.
+
 Slug form (`ika-odi`) is the canonical written form — ASCII, one token per
 figure. Display form keeps full orthography and needs a separator, since figure
 names are themselves two words. Both parse back.
@@ -142,9 +147,42 @@ layer is built for memory, teaching, and art.
 
 ## Building
 
+## Verifying a release
+
+Every release ships `SHA256SUMS` and `SHA256SUMS.sig`. The signature is made
+with the same SSH key that signs the commits, so there is one key to check and
+one key to revoke.
+
+```sh
+python3 scripts/verify_release.py
+```
+
+That checks the signature over `SHA256SUMS`, then every digest in it, then
+corroborates the signing key against the list GitHub publishes for the account.
+
+**The last step is the one that matters, and it is on by default.**
+`signing/allowed_signers` ships inside the release, so anyone able to alter the
+artefacts can alter it too: change the data, rewrite `SHA256SUMS`, substitute
+their own key, re-sign. That forgery is internally consistent and passes a
+signature-and-checksum check cleanly. It is caught only by comparing the key
+against a channel the release does not control:
+
+```sh
+curl -s https://api.github.com/users/timeyinallout-cloud/ssh_signing_keys
+```
+
+Public, unauthenticated, and served by GitHub rather than by this project.
+`--offline` skips that step for an air-gapped check and says in its output that
+the result proves internal consistency only.
+
+**What this is not.** It proves an artefact is the one signed by the holder of
+that key. It cannot tell you the key is still in the right hands, and it says
+nothing about whether the *data* is correct — that is what `odu verify` and the
+sourcing in `kb/` are for.
+
 ```sh
 make          # everything, in dependency order
-make test     # Python (230) and TypeScript (31) suites
+make test     # Python (236) and TypeScript (31) suites
 make check    # validate content, type-check, report verification coverage
 make clean    # remove derived artifacts
 ```

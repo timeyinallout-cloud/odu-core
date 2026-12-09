@@ -21,10 +21,12 @@ anything encoded under the old spec silently becomes wrong.
 
 ```sh
 make clean && make          # rebuild every derived artifact from source
-make test                   # 230 Python + 31 TypeScript tests
+make test                   # 236 Python + 31 TypeScript tests
 odu verify                  # must report 16 of 16 and exit 0
 python3 scripts/ingest.py --check
 git status --short          # must be empty: no stale derived files
+make sign-release           # SHA256SUMS + SHA256SUMS.sig over the artefacts
+make verify-release         # check them the way a stranger would
 ```
 
 The pre-commit hook (`git config core.hooksPath .githooks`) runs most of this
@@ -88,3 +90,38 @@ those.
       publishing**; a checkout cannot show this class of bug.
 - [ ] Consider whether the compound-name data is complete enough to publish —
       54 of 256 traditional names are sourced; the rest remain `null`.
+
+## Signing the release
+
+`make sign-release` writes `SHA256SUMS` over the wheel, the sdist and
+`data/odu_256.json`, then signs it with the SSH key configured in
+`git config user.signingkey` — the same key that signs commits and tags.
+
+**Upload both `SHA256SUMS` and `SHA256SUMS.sig` as release assets.** They are
+gitignored on purpose: they are derived, they change every release, and a
+committed copy would go stale and be worse than none.
+
+**Tag the release with a signed tag.** `tag.gpgsign` is set globally, so
+`git tag -a v1.2.3 -m ...` signs by itself. Note that **`v1.0.0` is unsigned**
+— it predates signing, and retagging a published release would break the
+Zenodo deposit, so it stays as it is and this note records why.
+
+### Checking it the way a stranger would
+
+```sh
+python3 scripts/verify_release.py
+```
+
+Signature, then checksums, then the signing key corroborated against
+`https://api.github.com/users/timeyinallout-cloud/ssh_signing_keys`.
+
+That third step is not optional padding. `signing/allowed_signers` travels
+inside the release, so an attacker who can rewrite the artefacts can rewrite it
+too and re-sign with their own key. The result is internally consistent and
+passes signature-plus-checksum cleanly; only the out-of-band key comparison
+catches it. It is therefore the default, and `--offline` prints what it is
+giving up rather than quietly passing.
+
+**If you rotate the signing key**, update `signing/allowed_signers`, add the new
+key on GitHub *before* removing the old one, and re-sign the current release —
+otherwise a verifier doing the right thing gets a failure from the right answer.
