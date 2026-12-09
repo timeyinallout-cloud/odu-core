@@ -1,21 +1,33 @@
 # Releasing
 
 The repository is public and v1.0.0 is released and archived at
-[`10.5281/zenodo.21743991`](https://doi.org/10.5281/zenodo.21743991).
-The package registries are still deliberately untouched; these are the
-steps for when that changes, and the checks that must pass first.
+[`10.5281/zenodo.21743991`](https://doi.org/10.5281/zenodo.21743991), and
+`odu-core` 1.0.0 is published on both [PyPI](https://pypi.org/project/odu-core/)
+and [npm](https://www.npmjs.com/package/odu-core). These are the steps for the
+next one, and the checks that must pass first.
 
 ## Version policy
 
-**Package versions track the data spec**, not the code. `spec_version()` is
-what downstream artifacts — encoded data, generated art, mnemonic phrases — are
-meaningful against, so a consumer seeing `1.0.0` should get the same byte
-mapping from the Python package, the TypeScript package, and the JSON.
+**The major component tracks the data spec; minor and patch track the code.**
+`spec_version()` is what downstream artifacts — encoded data, generated art,
+mnemonic phrases — are meaningful against, so a consumer seeing **any** `1.x.y`
+gets the same byte mapping from the Python package, the TypeScript package and
+the JSON. That is the invariant worth protecting, and it is what the CLI means
+when it prints `odu-core 1.1.0, data spec 1.0.0`: two numbers, deliberately.
 
 Bump the **major** component whenever any of the four conventions changes
 (which mark is 1, line order, which leg is the high nibble, seniority
 tradition). Every byte value means something different after such a change, and
 anything encoded under the old spec silently becomes wrong.
+
+Bump **minor** for new behaviour and **patch** for fixes. Tying every release to
+a spec change would mean a bug fix could never reach anyone, which was never the
+intent — `scripts/check_claims.py` enforces the real rule: all three package
+versions identical, and their major equal to the spec's major.
+
+**The version lives in three files** — `pyproject.toml`,
+`src/odu_core/__init__.py` and `ts/package.json`. Change all three together;
+the claims check fails if they disagree.
 
 ## Before releasing
 
@@ -39,7 +51,7 @@ on derived artifacts, and activates as soon as there is a remote.
 python3 -m pip install --quiet build twine
 python3 -m build
 python3 -m twine check dist/*
-python3 -m twine upload dist/*     # not run yet
+python3 -m twine upload dist/*
 ```
 
 The canonical JSON ships inside the wheel via `force-include`, so an installed

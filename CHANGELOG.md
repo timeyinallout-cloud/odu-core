@@ -1,14 +1,61 @@
 # Changelog
 
-Versions track the **data spec**, not the code. `spec_version()` is what
-downstream artifacts — encoded data, generated art, mnemonic phrases — are
-meaningful against, so the Python package, the TypeScript package and the JSON
-always carry the same number.
+**The major component tracks the data spec; minor and patch track the code.**
+`spec_version()` is what downstream artifacts — encoded data, generated art,
+mnemonic phrases — are meaningful against, so a consumer seeing **any** `1.x.y`
+gets the same byte mapping from the Python package, the TypeScript package and
+the JSON. That is the invariant worth protecting, and it is what the CLI means
+when it prints `odu-core 1.1.0, data spec 1.0.0`: two numbers, deliberately.
 
-A **major** bump means at least one of the four conventions changed (which mark
-is 1, line order, which leg is the high nibble, seniority tradition). Every byte
-value means something different after such a change, and anything encoded under
-the previous spec silently becomes wrong.
+Bump the **major** component whenever any of the four conventions changes
+(which mark is 1, line order, which leg is the high nibble, seniority
+tradition). Every byte value means something different after such a change, and
+anything encoded under the old spec silently becomes wrong.
+
+Bump **minor** for new behaviour and **patch** for fixes. Tying every release to
+a spec change would mean a bug fix could never reach anyone, which was never the
+intent — `scripts/check_claims.py` enforces the real rule: all three package
+versions identical, and their major equal to the spec's major.
+
+## 1.1.0 — 2026-12-09
+
+**The data spec is unchanged at 1.0.0.** Every byte still means what it meant;
+`odu spec` prints `odu-core 1.1.0, data spec 1.0.0` and both numbers are
+correct. This is the first release to use the minor component, and the version
+policy above was clarified to say plainly what the CLI already did.
+
+**Releases can now be verified by someone who does not trust us.**
+`make sign-release` writes `SHA256SUMS` over the wheel, the sdist and the
+canonical JSON and signs it with the same SSH key that signs the commits;
+`make verify-release` checks it and needs no secret. The signing key is
+corroborated against the list GitHub publishes for the account, by default
+rather than on request — an attacker who can rewrite the artefacts can also
+rewrite `signing/allowed_signers` and re-sign, and that forgery is otherwise
+internally consistent. `--offline` skips the corroboration and says so.
+
+**Keyed fingerprints.** `odu fingerprint --key-file` switches to
+HMAC-SHA-256. It adds no bits — three bytes is still 24 — but an attacker
+without the key cannot compute a colliding file at all, only guess. The key is
+read from a file rather than an argument, because a secret in `argv` is visible
+in `ps` and saved to shell history, and an empty key raises rather than
+silently hashing unkeyed.
+
+**Two new pages.** `web/learn.html` is a flashcard quiz over the 16 verified
+principal figures only — the 240 compound figures carry `traditionalName: null`
+and this teaches nothing that has not been checked. `web/print.html` renders
+all 256 as a print- or engraving-ready card.
+
+**Tested against every Python it claims.** CI ran one interpreter while the
+metadata claimed three, so most of the range was an untested assertion. It now
+runs 3.11 through 3.15, with classifiers to match and a check that fails if the
+two drift apart. Actions, Python and Node runtimes were brought current.
+
+**More of the prose is now checked.** `scripts/check_claims.py` gained guards
+for the TypeScript test count, the ROADMAP counts, the supported Python
+versions, and the three places the package version is written — which had
+nothing comparing them. Several claims were stale and are now corrected: the
+registries had been described as untouched since the packages were published in
+August.
 
 ## 1.0.0 — 2026-07-28
 
