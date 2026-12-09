@@ -11,7 +11,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "odu-core"
-version = "1.1.0"
+version = "1.1.1"
 description = "The 256 Odù Ifá as a canonical byte mapping, with Yorùbá orthography intact."
 readme = "README.md"
 requires-python = ">=3.11"
