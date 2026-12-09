@@ -311,6 +311,44 @@ def check_package_versions() -> list[str]:
     return out
 
 
+def check_citation() -> list[str]:
+    """CITATION.cff must name the version being released, with a real DOI.
+
+    It sat at 1.0.0 through the whole 1.1.x cycle because nothing looked at it:
+    it is not prose, so the FORBIDDEN sweep never read it, and it is not a
+    numbered claim, so CLAIMS did not either. A citation file that names the
+    wrong version is worse than none -- someone cites 1.0.0 and gets whatever
+    the concept DOI resolves to today.
+
+    Parsed by regex rather than a YAML library on purpose: this project ships
+    no runtime dependencies, and CFF's top level is flat enough that a regex
+    is honest here.
+    """
+    cff = ROOT / "CITATION.cff"
+    pyproject = ROOT / "pyproject.toml"
+    if not cff.exists() or not pyproject.exists():
+        return []
+
+    text = cff.read_text(encoding="utf-8")
+    out: list[str] = []
+
+    m = re.search(r"^version:\s*([0-9][^\s#]*)", text, re.M)
+    if not m:
+        return ["CITATION.cff: no top-level version: line — this check is "
+                "watching nothing"]
+    want = tomllib.loads(pyproject.read_text(encoding="utf-8"))\
+        .get("project", {}).get("version")
+    if want and m.group(1) != want:
+        out.append(f"CITATION.cff: version says {m.group(1)}, package is {want}")
+
+    doi = re.search(r"^doi:\s*(\S+)", text, re.M)
+    if not doi:
+        out.append("CITATION.cff: no top-level doi: line")
+    elif not re.fullmatch(r"10\.\d{4,9}/\S+", doi.group(1)):
+        out.append(f"CITATION.cff: doi {doi.group(1)!r} is not a DOI")
+    return out
+
+
 def check_cli_docstring() -> list[str]:
     """The CLI's own docstring must list every command it offers.
 
@@ -377,6 +415,7 @@ def main() -> int:
     problems.extend(check_ci_page())
     problems.extend(check_python_support())
     problems.extend(check_package_versions())
+    problems.extend(check_citation())
     problems.extend(check_cli_docstring())
 
     print("live values:", ", ".join(f"{k}={v}" for k, v in live.items()))

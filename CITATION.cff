@@ -7,8 +7,17 @@ abstract: >-
   against Bascom (1969). Seniority follows the southwestern Yorùbá order;
   the Ifẹ variant is recorded alongside it.
 type: dataset
-version: 1.0.0
-doi: 10.5281/zenodo.21743991
+version: 1.1.1
+# The DOI for THIS version. Pairing a pinned version with the concept DOI --
+# which always resolves to whatever is newest -- means a citation of 1.1.1
+# silently starts pointing at 2.0.0 the day it exists.
+doi: 10.5281/zenodo.25010996
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.21743991
+    description: >-
+      Concept DOI, resolving to the latest version. Cite this when you mean
+      the dataset in general rather than a specific release.
 license: MIT
 repository-code: "https://github.com/timeyinallout-cloud/odu-core"
 keywords:
