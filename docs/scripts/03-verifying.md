@@ -5,14 +5,23 @@
 **Length** ~9 min · **Shots**: terminal, search results, the CAPTCHA, the
 YouTube Short, Bascom pp. 4 / 47 / 48
 
+<!-- Spoken numbers are written as words, so these markers are what
+     scripts/check_claims.py compares against the live suites. Re-check them on
+     the day of recording: a script that quotes a stale test count in a film
+     about not stating unverified claims would be its own punchline.
+     python-tests: 250
+     ts-tests: 31
+     unnamed: 202 -->
+
 ---
 
 **[0:00 — cold open]**
 
 *Visual: `make test` running green.*
 
-> Two hundred and sixteen passing tests. A published library, a command-line
-> tool, a knowledge base, two language bindings.
+> Two hundred and fifty passing tests, and thirty-one more in the TypeScript
+> binding. A published library, a command-line tool, a knowledge base, two
+> language bindings.
 >
 > All of it derived from sixteen rows in one file.
 >
@@ -175,8 +184,8 @@ YouTube Short, Bascom pp. 4 / 47 / 48
 
 *Beat.*
 
-> I had a primary source, a verification workflow, two hundred tests, and I
-> still encoded an inference as a fact — because I was reading a tone language
+> I had a primary source, a verification workflow, two hundred and fifty
+> tests, and I still encoded an inference as a fact — because I was reading a tone language
 > I don't speak.
 >
 > No amount of infrastructure substitutes for someone who knows the thing.

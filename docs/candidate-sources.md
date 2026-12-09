@@ -161,3 +161,52 @@ scan, never the metadata.
 independent. If it turns out to cite Bascom for its ordering, record it as a
 *restatement*, not as corroboration — and leave the single-source weakness
 standing in ROADMAP.md rather than quietly declaring it closed.
+
+---
+
+## Re-checked 2026-12-09 — nothing new, and one trap re-confirmed
+
+A fresh sweep for material that would unblock the 202 compound names, a second
+independent source, or any verse text. **Result: nothing citable has appeared.**
+Recorded so this is not re-researched from scratch in six months.
+
+### The archive.org scan of *Sixteen Great Poems of Ifá* is still not usable
+
+A search for it returns a result headed "Open Access Archive" that describes
+the book as "published by UNESCO" — **the exact miscitation this project
+already corrected**, now being restated by a search summary. Checking the
+item's own metadata rather than the summary:
+
+| field | value |
+|---|---|
+| `licenseurl` | **absent** |
+| `rights` | **absent** |
+| `collection` | `opensource` |
+| `uploader` | a personal Gmail address |
+
+`opensource` is archive.org's name for its **community-upload collection**, not
+a statement of copyright status. The item carries no licence at all, and the
+uploader is an individual rather than CELHTO, UNESCO or a library. So it is an
+unauthorised scan of an in-copyright 1975 work, and the standing decision not
+to use it is unchanged.
+
+### No open ẹsẹ Ifá corpus exists
+
+Yorùbá NLP corpora have grown — ÌròyìnSpeech (24,905 sentences, CC BY-NC 4.0),
+YorùLect for regional dialects (CC BY 4.0), an African-language parallel corpus
+(CDLA-Permissive-2.0). **None contains ẹsẹ Ifá.** They are speech, dialect and
+parallel-text resources; useful to someone building Yorùbá language tools, not
+to this project.
+
+### The 256-name lists that circulate are the wrong tradition
+
+Searching for the contracted compound names returns Scribd uploads with no
+attribution, a Wikipedia article without the full list, and diaspora sources
+giving forms like *Ogbe Yekun* glossed as "looks behind" — **Cuban Ifá, not
+southwestern Yorùbá.** Taking those would silently mix lineages into a dataset
+whose whole claim is a single, named tradition, and the contracted forms are
+precisely the lineage-specific part.
+
+**The position is unchanged, for the same reasons as before: the routes that
+remain are a library holding `896(662.1) ABI`, CELHTO directly, or
+`library@unesco.org` / `archives@unesco.org`.**

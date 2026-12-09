@@ -88,6 +88,15 @@ CLAIMS: list[tuple[str, str, str, str]] = [
     ("ROADMAP.md",         "citations",        r"\| (\d+) sourced verse citations", "citations"),
     ("ROADMAP.md",         "unnamed figures",  r"remaining (\d+) compound names",  "unnamed"),
     ("docs/content-plan.md", "names sourced",  r"names, at (\d+) of 256",          "named"),
+    # The episode scripts speak their numbers as words, so the markers in
+    # their front matter are what gets compared. A film about refusing to
+    # state unverified claims must not open on a stale test count.
+    ("docs/scripts/03-verifying.md", "script python tests",
+     r"python-tests:\s*(\d+)", "python_tests"),
+    ("docs/scripts/03-verifying.md", "script ts tests",
+     r"ts-tests:\s*(\d+)", "ts_tests"),
+    ("docs/scripts/03-verifying.md", "script unnamed figures",
+     r"unnamed:\s*(\d+)", "unnamed"),
 ]
 
 # Phrases that were true once and would be false now. Any hit is a failure.
