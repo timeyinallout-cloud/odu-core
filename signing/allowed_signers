@@ -1,0 +1,16 @@
+# Who may sign odu-core release artefacts, in ssh-keygen allowed_signers
+# format. Used by scripts/verify_release.py.
+#
+# DO NOT TRUST THIS FILE ON ITS OWN. Anyone who can alter the release can
+# alter this file in the same breath, so verifying a signature against a key
+# the attacker supplied proves nothing. Fetch the key from a channel the
+# release does not control and compare:
+#
+#     curl -s https://api.github.com/users/timeyinallout-cloud/ssh_signing_keys
+#
+# That endpoint is public, needs no authentication, and is served by GitHub
+# rather than by this repository. If the key below is not in that list, stop.
+#
+# The principal is the GitHub noreply address for the account, so the identity
+# is one GitHub can corroborate rather than a name chosen here.
+284315335+timeyinallout-cloud@users.noreply.github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIs8J0UsZU3/I7p6quvDv/3UlQ4+18WJ56TGB4wGKeFg

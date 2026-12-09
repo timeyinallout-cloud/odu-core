@@ -21,3 +21,7 @@ ts/dist/
 # Staged at pack time by ts/scripts/copy-data.mjs from the root data/.
 # A build artifact, not a second copy of the source of truth.
 ts/data/
+# Release artefacts: regenerated per release by `make sign-release` and
+# uploaded as release assets. Committing them would guarantee a stale pair.
+SHA256SUMS
+SHA256SUMS.sig

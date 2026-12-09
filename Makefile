@@ -17,7 +17,7 @@ NAMES   := data/compound_names.json
 DERIVED := data/odu_256.json
 
 .DEFAULT_GOAL := build
-.PHONY: build test check claims clean site art web ts kb parity verify serve-site serve-web
+.PHONY: build test check claims clean site art web ts kb parity verify serve-site serve-web sign-release verify-release
 
 build: $(DERIVED) kb site art web ts
 
@@ -51,6 +51,16 @@ web: $(DERIVED)
 	$(PY) scripts/build_web.py
 	$(PY) scripts/build_learn.py
 	$(PY) scripts/build_print.py
+
+## Checksum the release artefacts and sign the result with the project key.
+## Needs the private signing key; everyone else only ever runs verify-release.
+sign-release:
+	$(PY) scripts/sign_release.py
+
+## Verify a release the way a stranger would: signature, checksums, and the
+## signing key corroborated against GitHub. Needs no secret.
+verify-release:
+	$(PY) scripts/verify_release.py
 
 ## Export the parity fixture, then build and type-check the TypeScript package.
 parity: $(DERIVED)
