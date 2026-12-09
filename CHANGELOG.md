@@ -17,6 +17,26 @@ a spec change would mean a bug fix could never reach anyone, which was never the
 intent — `scripts/check_claims.py` enforces the real rule: all three package
 versions identical, and their major equal to the spec's major.
 
+## 1.1.1 — 2026-12-09
+
+**Fixes the verification steps shipped with 1.1.0, which did not work.**
+Following them literally — extract the sdist, run
+`scripts/verify_release.py` — failed with `SHA256SUMS is missing`, because
+that file is a separate release asset and never travels inside the sdist. The
+paths recorded in it were repo-relative as well, so even with the file in hand
+nothing resolved unless you were standing in a checkout.
+
+A verification procedure that only works for the person who already has the
+build tree is not verification. `SHA256SUMS` now records plain filenames,
+describing the release as it is distributed; the checker resolves a name one
+directory down too, so a checkout keeps working; and the trust anchor is found
+beside the script, which is what makes the extracted-sdist flow need nothing
+extra. `--allowed-signers` overrides it.
+
+**1.1.0's assets are left as published rather than replaced.** Moving a tag
+that has already been released would undermine the thing this feature exists
+to provide. Use 1.1.1.
+
 ## 1.1.0 — 2026-12-09
 
 **The data spec is unchanged at 1.0.0.** Every byte still means what it meant;
