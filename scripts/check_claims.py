@@ -256,6 +256,61 @@ def check_python_support() -> list[str]:
     return out
 
 
+def check_package_versions() -> list[str]:
+    """The three version sites must agree, and match the spec's major.
+
+    The version is hardcoded in pyproject.toml, src/odu_core/__init__.py and
+    ts/package.json, with nothing previously comparing them -- a bump that
+    updated two of three would ship a package whose own CLI contradicted its
+    metadata, and nothing would have said so.
+
+    It also enforces the half of the version policy that actually protects
+    consumers: major tracks the data spec, so any 1.x.y must carry spec 1.z.
+    Minor and patch are free, which is what lets a fix ship without pretending
+    the bit conventions changed.
+    """
+    pyproject = ROOT / "pyproject.toml"
+    init = ROOT / "src" / "odu_core" / "__init__.py"
+    pkg = ROOT / "ts" / "package.json"
+    dataset = ROOT / "data" / "odu_256.json"
+    if not all(p.exists() for p in (pyproject, init, pkg, dataset)):
+        return []
+
+    out: list[str] = []
+    found: dict[str, str] = {}
+
+    version = tomllib.loads(pyproject.read_text(encoding="utf-8"))\
+        .get("project", {}).get("version")
+    if version:
+        found["pyproject.toml"] = version
+
+    m = re.search(r'^__version__\s*=\s*["\']([^"\']+)["\']',
+                  init.read_text(encoding="utf-8"), re.M)
+    if m:
+        found["src/odu_core/__init__.py"] = m.group(1)
+
+    ts_version = json.loads(pkg.read_text(encoding="utf-8")).get("version")
+    if ts_version:
+        found["ts/package.json"] = ts_version
+
+    missing = {"pyproject.toml", "src/odu_core/__init__.py", "ts/package.json"} - found.keys()
+    if missing:
+        return [f"could not read a version from {', '.join(sorted(missing))} — "
+                f"this check is watching nothing"]
+
+    if len(set(found.values())) != 1:
+        out.append("package versions disagree: "
+                   + ", ".join(f"{k}={v}" for k, v in sorted(found.items())))
+
+    spec = json.loads(dataset.read_text(encoding="utf-8")).get("specVersion", "")
+    pkg_major = sorted(found.values())[0].split(".")[0]
+    spec_major = spec.split(".")[0]
+    if spec_major and pkg_major != spec_major:
+        out.append(f"package major is {pkg_major} but the data spec is {spec} — "
+                   f"major tracks the spec, so these cannot diverge")
+    return out
+
+
 def check_cli_docstring() -> list[str]:
     """The CLI's own docstring must list every command it offers.
 
@@ -321,6 +376,7 @@ def main() -> int:
 
     problems.extend(check_ci_page())
     problems.extend(check_python_support())
+    problems.extend(check_package_versions())
     problems.extend(check_cli_docstring())
 
     print("live values:", ", ".join(f"{k}={v}" for k, v in live.items()))
