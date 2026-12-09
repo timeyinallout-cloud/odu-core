@@ -10,7 +10,7 @@ Status as of 2026-07-28. Phases refer to the original five-phase plan.
 | Phase 2 — mnemonic encoder | checksummed phrases, `odu` CLI, browser demo |
 | Phase 3 — knowledge base | schema, text-based corpus, ingest, static site |
 | TypeScript binding | reads the generated dataset, parity-tested against Python |
-| Build tooling | `make`, 246 Python + 31 TS tests |
+| Build tooling | `make`, 250 Python + 31 TS tests |
 
 ## Resolved
 

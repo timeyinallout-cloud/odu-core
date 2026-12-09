@@ -121,3 +121,69 @@ def test_the_shipped_allowed_signers_matches_the_real_key_format():
     assert len(entries) == 1, "expected exactly one signing principal"
     parts = entries[0].split()
     assert len(parts) >= 3 and parts[1].startswith("ssh-"), entries[0]
+
+
+# --- the layout a stranger actually receives ----------------------------
+#
+# The first version of SHA256SUMS recorded repo-relative paths ("dist/...",
+# "data/..."), so the verify steps printed in the v1.1.0 release notes failed
+# for anyone who was not standing in a checkout: they download four files into
+# one folder, not a build tree. These pin the distributed layout.
+
+
+def test_sums_records_basenames_not_build_paths(release):
+    root, _ = release
+    text = (root / "SHA256SUMS").read_text(encoding="utf-8")
+    for line in text.splitlines():
+        name = line.split(None, 1)[1]
+        assert "/" not in name, f"SHA256SUMS must be flat, got {name!r}"
+
+
+def test_verifies_a_flat_folder_of_downloaded_assets(tmp_path, release):
+    """Assets side by side, with no signing/ dir beside them."""
+    root, _ = release
+    flat = tmp_path / "downloads"
+    flat.mkdir()
+    for name in ("SHA256SUMS", "SHA256SUMS.sig"):
+        (flat / name).write_bytes((root / name).read_bytes())
+    (flat / "odu_256.json").write_bytes((root / "data" / "odu_256.json").read_bytes())
+
+    # allowed_signers is NOT beside the assets. In the real flow it is found
+    # next to the script, because the script comes from the extracted sdist
+    # which carries signing/. Here the script is the repo's, whose anchor holds
+    # the real key rather than this fixture's throwaway, so point at it
+    # explicitly -- the same flag someone uses when their trust anchor came
+    # from somewhere other than the release.
+    res = _run(VERIFY, "--root", str(flat), "--offline",
+               "--allowed-signers", str(root / "signing" / "allowed_signers"))
+    assert res.returncode == 0, res.stdout + res.stderr
+
+
+def test_a_flat_folder_without_any_trust_anchor_is_not_a_pass(tmp_path, release):
+    """Falling back must not mean falling open."""
+    root, _ = release
+    flat = tmp_path / "bare"
+    flat.mkdir()
+    for name in ("SHA256SUMS", "SHA256SUMS.sig"):
+        (flat / name).write_bytes((root / name).read_bytes())
+    (flat / "odu_256.json").write_bytes((root / "data" / "odu_256.json").read_bytes())
+    # No --allowed-signers, so it falls back to the repo's anchor, which does
+    # not list this fixture's key. That must fail, not pass.
+    res = _run(VERIFY, "--root", str(flat), "--offline")
+    assert res.returncode == 1
+    assert "NOT valid" in res.stderr
+
+
+def test_still_verifies_a_checkout_where_the_wheel_is_under_dist(tmp_path, release):
+    """The build layout must keep working for `make verify-release`."""
+    root, _ = release
+    nested = root / "data" / "odu_256.json"
+    moved = root / "subdir"
+    moved.mkdir()
+    (moved / "odu_256.json").write_bytes(nested.read_bytes())
+    nested.unlink()
+    res = _run(VERIFY, "--root", str(root), "--offline")
+    assert res.returncode == 0, (
+        "a file one directory down should still resolve by basename — that is "
+        "what lets the same SHA256SUMS describe both layouts"
+    )

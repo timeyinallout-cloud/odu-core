@@ -104,10 +104,17 @@ def verify_checksums(root: Path, sums: Path) -> list[str]:
         except ValueError:
             problems.append(f"malformed line in {sums.name}: {line!r}")
             continue
-        path = root / name.strip()
+        name = name.strip()
+        path = root / name
         if not path.is_file():
-            problems.append(f"{name.strip()}: listed in {sums.name} but missing")
-            continue
+            # Tolerate the build layout too, so `make verify-release` keeps
+            # working in a checkout where the wheel sits under dist/.
+            nested = [c for c in root.glob(f"*/{name}") if c.is_file()]
+            if len(nested) == 1:
+                path = nested[0]
+            else:
+                problems.append(f"{name}: listed in {sums.name} but missing")
+                continue
         got = sha256(path)
         if got != want:
             problems.append(f"{name.strip()}: digest MISMATCH\n"
@@ -149,11 +156,23 @@ def main(argv: list[str] | None = None) -> int:
                          "consistent, NOT that it came from this project.")
     ap.add_argument("--root", type=Path, default=DEFAULT_ROOT,
                     help="the extracted release to verify (default: this tree)")
+    ap.add_argument("--allowed-signers", type=Path, default=None,
+                    help="trust anchor to verify against. Defaults to "
+                         "<root>/signing/allowed_signers, falling back to the "
+                         "one shipped beside this script")
     args = ap.parse_args(argv)
 
     root = args.root.resolve()
     sums, sig = root / "SHA256SUMS", root / "SHA256SUMS.sig"
-    allowed = root / "signing" / "allowed_signers"
+    # The trust anchor travels with this script, not with the directory being
+    # checked: someone verifying a flat folder of downloaded assets has the
+    # script from the extracted sdist and no signing/ beside the assets.
+    if args.allowed_signers is not None:
+        allowed = args.allowed_signers.resolve()
+    else:
+        allowed = root / "signing" / "allowed_signers"
+        if not allowed.exists():
+            allowed = DEFAULT_ROOT / "signing" / "allowed_signers"
 
     if not sums.exists():
         print(f"{sums} is missing — nothing to verify", file=sys.stderr)
