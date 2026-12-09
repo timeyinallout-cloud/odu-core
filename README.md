@@ -168,11 +168,20 @@ with the same SSH key that signs the commits, so there is one key to check and
 one key to revoke.
 
 ```sh
-python3 scripts/verify_release.py
+gh release download v1.1.0 --dir odu-1.1.0 && cd odu-1.1.0
+tar xf odu_core-1.1.0.tar.gz
+python3 odu_core-1.1.0/scripts/verify_release.py --root .
 ```
+
+`SHA256SUMS` lists plain filenames, because that is how release assets arrive —
+side by side in whatever folder you downloaded them into. The script comes from
+the extracted sdist, which carries `signing/allowed_signers` with it, so the
+trust anchor travels with the checker rather than having to be fetched
+separately.
 
 That checks the signature over `SHA256SUMS`, then every digest in it, then
 corroborates the signing key against the list GitHub publishes for the account.
+In a checkout, `make verify-release` does the same thing.
 
 **The last step is the one that matters, and it is on by default.**
 `signing/allowed_signers` ships inside the release, so anyone able to alter the
@@ -196,7 +205,7 @@ sourcing in `kb/` are for.
 
 ```sh
 make          # everything, in dependency order
-make test     # Python (246) and TypeScript (31) suites
+make test     # Python (250) and TypeScript (31) suites
 make check    # validate content, type-check, report verification coverage
 make clean    # remove derived artifacts
 ```

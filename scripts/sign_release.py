@@ -106,7 +106,18 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return 1
 
-    lines = [f"{sha256(p)}  {p.relative_to(root)}\n" for p in files]
+    # Basenames, not repo-relative paths. SHA256SUMS has to describe the
+    # release as it is DISTRIBUTED -- four files side by side in whatever
+    # directory someone downloaded them into -- not the build tree they came
+    # from. The first version recorded "dist/odu_core-1.1.0.whl" and
+    # "data/odu_256.json", which meant the documented verify steps failed for
+    # anyone who was not standing in a checkout.
+    names = [p.name for p in files]
+    if len(set(names)) != len(names):
+        print("two inputs share a basename — SHA256SUMS would be ambiguous",
+              file=sys.stderr)
+        return 1
+    lines = [f"{sha256(p)}  {p.name}\n" for p in files]
     sums.write_text("".join(lines), encoding="utf-8")
     print(f"wrote {sums.name} — {len(files)} file(s)")
     for line in lines:

@@ -33,7 +33,7 @@ the claims check fails if they disagree.
 
 ```sh
 make clean && make          # rebuild every derived artifact from source
-make test                   # 246 Python + 31 TypeScript tests
+make test                   # 250 Python + 31 TypeScript tests
 odu verify                  # must report 16 of 16 and exit 0
 python3 scripts/ingest.py --check
 git status --short          # must be empty: no stale derived files
@@ -109,7 +109,10 @@ those.
 `data/odu_256.json`, then signs it with the SSH key configured in
 `git config user.signingkey` — the same key that signs commits and tags.
 
-**Upload both `SHA256SUMS` and `SHA256SUMS.sig` as release assets.** They are
+**Upload `SHA256SUMS`, `SHA256SUMS.sig` and every file they name as release
+assets** — including `data/odu_256.json`. A checksum line naming a file nobody
+can download is not verifiable, which is how the v1.1.0 notes first shipped
+steps that failed for everyone outside a checkout. They are
 gitignored on purpose: they are derived, they change every release, and a
 committed copy would go stale and be worse than none.
 
@@ -121,8 +124,16 @@ Zenodo deposit, so it stays as it is and this note records why.
 ### Checking it the way a stranger would
 
 ```sh
-python3 scripts/verify_release.py
+gh release download v1.1.0 --dir odu-1.1.0 && cd odu-1.1.0
+tar xf odu_core-1.1.0.tar.gz
+python3 odu_core-1.1.0/scripts/verify_release.py --root .
 ```
+
+`SHA256SUMS` lists plain filenames, because that is how release assets arrive —
+side by side in whatever folder you downloaded them into. The script comes from
+the extracted sdist, which carries `signing/allowed_signers` with it, so the
+trust anchor travels with the checker rather than having to be fetched
+separately.
 
 Signature, then checksums, then the signing key corroborated against
 `https://api.github.com/users/timeyinallout-cloud/ssh_signing_keys`.
